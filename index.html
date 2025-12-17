@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICT Quiz: Input & Output Devices</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4; /* Light green tint for a fresh topic */
+            overflow-x: hidden;
+        }
+        .container-box { max-width: 800px; }
+        .option-btn { transition: all 0.15s ease-in-out; cursor: pointer; }
+        .option-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .selected { border-color: #059669; background-color: #ecfdf5; }
+
+        @keyframes scrollText {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .scrolling-container {
+            width: 100%; overflow: hidden; background: #059669; color: white;
+            padding: 8px 0; white-space: nowrap; position: fixed; top: 0; left: 0; z-index: 50;
+        }
+        .scrolling-text {
+            display: inline-block; font-weight: 800; text-transform: uppercase;
+            animation: scrollText 18s linear infinite;
+        }
+
+        @keyframes rotateTitle {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .rotating-section { display: flex; justify-content: center; margin-top: 2.5rem; margin-bottom: 2rem; }
+        .rotating-text {
+            display: inline-block; animation: rotateTitle 15s linear infinite;
+            transform-origin: center;
+        }
+    </style>
+</head>
+<body class="p-4 pt-16 md:p-8 md:pt-20 flex justify-center min-h-screen">
+
+    <div class="scrolling-container">
+        <div class="scrolling-text">
+            Topic: Input and Output Devices • Prepared By Mr. Katongo • Test Your Hardware Knowledge • 
+        </div>
+    </div>
+
+    <div class="container-box w-full">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold text-emerald-700 mb-2">Input & Output Devices Quiz</h1>
+            <p class="text-gray-600 font-medium">Master the hardware components of an ICT system!</p>
+        </header>
+
+        <div id="userInput" class="bg-white p-6 md:p-10 rounded-xl shadow-2xl border border-emerald-100 mb-6">
+            <h2 class="text-2xl font-bold text-emerald-700 mb-4">Learner Registration</h2>
+            <div class="space-y-4">
+                <input type="text" id="learnerName" placeholder="Full Name" class="block w-full border border-gray-300 rounded-md p-2">
+                <input type="text" id="learnerId" placeholder="Student ID" class="block w-full border border-gray-300 rounded-md p-2">
+            </div>
+            <button id="startQuizButton" class="w-full mt-6 bg-emerald-600 text-white font-semibold py-3 rounded-xl hover:bg-emerald-700 disabled:opacity-50" disabled>Start Quiz</button>
+        </div>
+        
+        <div id="timerDisplay" class="text-right text-xl font-bold text-gray-700 mb-4 hidden">
+            Timer: <span id="timeElapsed" class="text-emerald-600">00:00</span>
+        </div>
+        
+        <div id="quizContainer" class="bg-white p-6 md:p-10 rounded-xl shadow-2xl border border-emerald-100 hidden">
+            <div id="questionView">
+                <p id="progress" class="text-sm font-semibold text-emerald-500 mb-3"></p>
+                <div class="mb-6 p-4 bg-emerald-50 border-l-4 border-emerald-500 rounded-lg">
+                    <h2 id="questionText" class="text-xl font-bold text-gray-800"></h2>
+                </div>
+                <div id="optionsContainer" class="space-y-4 mb-8"></div>
+                <div class="flex justify-between items-center">
+                    <p id="hintText" class="text-sm text-gray-500 italic"></p>
+                    <button id="nextButton" class="bg-emerald-600 text-white font-semibold py-3 px-8 rounded-full disabled:opacity-50" disabled>Next</button>
+                </div>
+            </div>
+
+            <div id="resultsView" class="hidden">
+                <h2 class="text-3xl font-bold text-center text-emerald-700 mb-4">Quiz Finished!</h2>
+                <div id="scoreBox" class="text-center mb-8 p-6 bg-emerald-50 rounded-lg border border-emerald-300">
+                    <p class="text-5xl font-extrabold text-emerald-600 my-2"><span id="finalScore"></span> / <span id="totalQuestions"></span></p>
+                    <p class="text-2xl font-bold text-gray-700">Result: <span id="finalPercentage"></span>%</p>
+                    <p id="passStatus" class="mt-2 font-bold text-xl uppercase"></p>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-700 mb-4 border-b pb-2">Review Your Answers</h3>
+                <div id="reviewContainer" class="space-y-4"></div>
+                <button id="restartButton" class="w-full mt-10 bg-emerald-500 text-white font-semibold py-3 rounded-xl">Try Again</button>
+            </div>
+        </div>
+
+        <footer class="rotating-section">
+            <div class="rotating-text text-lg font-bold text-emerald-600 bg-white px-6 py-3 rounded-full shadow-md border border-emerald-100">
+                Prepared By Mr. Katongo
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const QUIZ_QUESTIONS = [
+            {
+                question: "Which of these is used to enter text and commands into the computer?",
+                hint: "It contains keys for letters and numbers.",
+                answerOptions: [
+                    { text: "Monitor", rationale: "A monitor is an output device for visuals.", isCorrect: false },
+                    { text: "Keyboard", rationale: "A keyboard is the primary input device for alphanumeric data.", isCorrect: true },
+                    { text: "Printer", rationale: "A printer provides hard copies of data.", isCorrect: false },
+                    { text: "Speaker", rationale: "A speaker produces sound output.", isCorrect: false }
+                ]
+            },
+            {
+                question: "What type of device is a 'Projector'?",
+                hint: "It displays images from the computer onto a large screen.",
+                answerOptions: [
+                    { text: "Input Device", rationale: "Input devices send data to the computer, not out from it.", isCorrect: false },
+                    { text: "Output Device", rationale: "Projectors take digital information and display it for users to see.", isCorrect: true },
+                    { text: "Storage Device", rationale: "Storage devices save data, they don't display it.", isCorrect: false },
+                    { text: "Processing Device", rationale: "Processing devices (CPU) handle logic, not visual display.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which device allows you to point, click, and drag items on the screen?",
+                hint: "It is a hand-held pointing device.",
+                answerOptions: [
+                    { text: "Scanner", rationale: "A scanner digitizes physical documents.", isCorrect: false },
+                    { text: "Mouse", rationale: "The mouse is the most common pointing input device.", isCorrect: true },
+                    { text: "Microphone", rationale: "A microphone is for sound input.", isCorrect: false },
+                    { text: "Plotter", rationale: "A plotter is a specialized output device for large drawings.", isCorrect: false }
+                ]
+            },
+            {
+                question: "A scanner is used to:",
+                hint: "Think about converting a physical photo into a digital file.",
+                answerOptions: [
+                    { text: "Produce sound", rationale: "Sound is handled by speakers or headphones.", isCorrect: false },
+                    { text: "Convert physical documents into digital format", rationale: "Scanners read physical images/text and send them to the computer.", isCorrect: true },
+                    { text: "Display text on a screen", rationale: "This is the job of a monitor.", isCorrect: false },
+                    { text: "Print documents", rationale: "Printing is the opposite process, handled by a printer.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which output device produces a 'Hard Copy' of your work?",
+                hint: "It puts information onto paper.",
+                answerOptions: [
+                    { text: "Monitor", rationale: "A monitor produces a 'Soft Copy' on screen.", isCorrect: false },
+                    { text: "Printer", rationale: "Printers produce physical hard copies on paper.", isCorrect: true },
+                    { text: "Headphones", rationale: "Headphones produce audio output.", isCorrect: false },
+                    { text: "Joypad", rationale: "A joypad is used for gaming input.", isCorrect: false }
+                ]
+            }
+        ];
+
+        // Core Logic (Simplified for performance)
+        let questions = [], currentIdx = 0, score = 0, responses = [];
+        let startTime, timerInt;
+
+        const nameIn = document.getElementById('learnerName'), idIn = document.getElementById('learnerId');
+        const startBtn = document.getElementById('startQuizButton');
+
+        function toggleBtn() { startBtn.disabled = !(nameIn.value.trim() && idIn.value.trim()); }
+        nameIn.oninput = toggleBtn; idIn.oninput = toggleBtn;
+
+        function startTimer() {
+            startTime = Date.now();
+            timerInt = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+                const s = (elapsed % 60).toString().padStart(2, '0');
+                document.getElementById('timeElapsed').textContent = `${m}:${s}`;
+            }, 1000);
+        }
+
+        startBtn.onclick = () => {
+            document.getElementById('userInput').classList.add('hidden');
+            document.getElementById('quizContainer').classList.remove('hidden');
+            document.getElementById('timerDisplay').classList.remove('hidden');
+            questions = [...QUIZ_QUESTIONS].sort(() => Math.random() - 0.5);
+            startTimer();
+            showQ();
+        };
+
+        function showQ() {
+            const q = questions[currentIdx];
+            document.getElementById('nextButton').disabled = true;
+            document.getElementById('progress').textContent = `Question ${currentIdx + 1} of ${questions.length}`;
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('hintText').textContent = `Hint: ${q.hint}`;
+            
+            const cont = document.getElementById('optionsContainer');
+            cont.innerHTML = '';
+            q.answerOptions.forEach((opt, i) => {
+                const b = document.createElement('div');
+                b.className = 'option-btn p-4 bg-white border-2 rounded-lg';
+                b.textContent = opt.text;
+                b.onclick = () => {
+                    Array.from(cont.children).forEach(c => c.classList.remove('selected'));
+                    b.classList.add('selected');
+                    b.dataset.idx = i;
+                    document.getElementById('nextButton').disabled = false;
+                };
+                cont.appendChild(b);
+            });
+        }
+
+        document.getElementById('nextButton').onclick = () => {
+            const selIdx = document.querySelector('.selected').dataset.idx;
+            const q = questions[currentIdx];
+            const sel = q.answerOptions[selIdx];
+            if (sel.isCorrect) score++;
+            responses.push({ ...q, userText: sel.text, isUserCorrect: sel.isCorrect });
+            
+            currentIdx++;
+            if (currentIdx < questions.length) showQ(); else end();
+        };
+
+        function end() {
+            clearInterval(timerInt);
+            document.getElementById('questionView').classList.add('hidden');
+            document.getElementById('resultsView').classList.remove('hidden');
+            const pct = Math.round((score / questions.length) * 100);
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('totalQuestions').textContent = questions.length;
+            document.getElementById('finalPercentage').textContent = pct;
+            
+            const status = document.getElementById('passStatus');
+            if(pct >= 50) { status.textContent = "Passed"; status.className = "text-green-600 font-bold"; }
+            else { status.textContent = "Failed"; status.className = "text-red-600 font-bold"; }
+
+            const rev = document.getElementById('reviewContainer');
+            responses.forEach(r => {
+                const d = document.createElement('div');
+                d.className = `p-3 rounded border-l-4 ${r.isUserCorrect ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}`;
+                d.innerHTML = `<strong>${r.question}</strong><br>Your Answer: ${r.userText}`;
+                rev.appendChild(d);
+            });
+        }
+
+        document.getElementById('restartButton').onclick = () => location.reload();
+    </script>
+</body>
+</html>
